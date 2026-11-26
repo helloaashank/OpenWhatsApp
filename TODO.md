@@ -4,7 +4,7 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 
 ## Google-only sign-in and account identity — Implemented; live OAuth setup pending
 - Gate the entire app behind Google sign-in using Google Identity Services; do not show chat data before a valid Google session with Drive access exists.
-- Support `VITE_GOOGLE_CLIENT_ID` and a browser-saved public OAuth Web client ID when no environment value exists; document that Google Drive API must be enabled and the app origin authorized.
+- Read only the owner-configured public `VITE_GOOGLE_CLIENT_ID`; never ask users to enter an OAuth client ID. Document that Google Drive API must be enabled and the app origin authorized.
 - Show the signed-in Google account name and email; keep the access token in session storage and revoke it on sign-out.
 
 ## Google Drive library and source-of-truth manifest — Implemented; real-account exercise pending
@@ -50,4 +50,4 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Support mobile-to-desktop responsive layouts and respect reduced-motion preferences where animation is used.
 
 ## Next owner action
-- Enter a Google OAuth Web client ID in the sign-in screen (or configure `VITE_GOOGLE_CLIENT_ID`) and add the Manus Preview origin to that OAuth client's authorized JavaScript origins before testing live Google consent and Drive access.
+- Configure the public `VITE_GOOGLE_CLIENT_ID` once for the Manus project and add the Manus Preview origin to that OAuth client's authorized JavaScript origins before testing live Google consent and Drive access. Visitors do not enter or configure the ID.

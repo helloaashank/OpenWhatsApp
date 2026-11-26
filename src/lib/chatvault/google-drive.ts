@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-const CLIENT_KEY = "chatvault-google-client";
 const SESSION_KEY = "chatvault-google-session";
 const STAMP_KEY = "chatvault-drive-stamps";
 const FOLDER_NAME = "ChatVault";
@@ -73,24 +72,7 @@ function emit(next: Partial<Snapshot>) {
 }
 
 export function readClientId(): string {
-  const fromEnv = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || "";
-  if (fromEnv) return fromEnv;
-  try {
-    return localStorage.getItem(CLIENT_KEY)?.trim() || "";
-  } catch {
-    return "";
-  }
-}
-
-export function saveClientId(id: string) {
-  const clientId = id.trim();
-  try {
-    if (clientId) localStorage.setItem(CLIENT_KEY, clientId);
-    else localStorage.removeItem(CLIENT_KEY);
-  } catch {
-    /* ignore */
-  }
-  emit({ clientId, error: null });
+  return (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || "";
 }
 
 function readSession(): GoogleSession | null {
@@ -178,7 +160,7 @@ function loadGis(): Promise<void> {
 
 export async function connectGoogle(): Promise<void> {
   const clientId = readClientId();
-  if (!clientId) throw new Error("Add the Google OAuth client ID first.");
+  if (!clientId) throw new Error("Google sign-in isn’t configured. The ChatVault owner must set VITE_GOOGLE_CLIENT_ID.");
   emit({ busy: true, error: null, clientId });
   try {
     await loadGis();

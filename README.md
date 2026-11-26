@@ -9,11 +9,13 @@ pnpm install
 pnpm dev --host 0.0.0.0 --port 3000 --strictPort
 ```
 
-Open the Manus project Preview, or `http://localhost:3000` when running locally. For local OAuth testing, add `VITE_GOOGLE_CLIENT_ID` to `.env.local` or enter the public Web client ID in the sign-in screen.
+Open the Manus project Preview, or `http://localhost:3000` when running locally. For local OAuth testing, add `VITE_GOOGLE_CLIENT_ID` to `.env.local`. For Manus Preview, the project owner configures `VITE_GOOGLE_CLIENT_ID` once as a project-level build environment value; visitors never enter an OAuth ID.
 
 ## Google OAuth setup
 
-Create a Google OAuth client of type **Web application**, enable the Google Drive API, and add the exact app origin to **Authorized JavaScript origins**. The app requests `openid email profile` and Drive read/write access so it can upload exports, list existing exports, download selected files, and keep the `ChatVault/chatvault.json` library manifest. The client ID is public; never add a client secret to this frontend project.
+Create a Google OAuth client of type **Web application**, enable the Google Drive API, and add the exact app origin to **Authorized JavaScript origins**. The app requests `openid email profile` and Drive read/write access so it can upload exports, list existing exports, download selected files, and keep the `ChatVault/chatvault.json` library manifest.
+
+The owner supplies the public Web client ID through `VITE_GOOGLE_CLIENT_ID`. A Google OAuth client ID is a public identifier, not a credential: if Manus project Secrets are used to inject that build variable, it will still be embedded in the browser bundle and visible to users. Never put a Google client secret in a `VITE_` variable or frontend code. This browser-based Google Identity Services token flow does not use a client secret.
 
 ## Privacy and data controls
 

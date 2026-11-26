@@ -1244,18 +1244,6 @@ body {
 .cv-auth-promises { display: grid; gap: 10px; margin: 0 0 24px; }
 .cv-auth-promises > div { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .cv-auth-promises svg { color: var(--cv-green); flex: none; }
-.cv-auth-label { display: grid; gap: 7px; margin: 0 0 14px; font-size: 13px; font-weight: 600; }
-.cv-auth-label input {
-  width: 100%;
-  height: 46px;
-  border: 1px solid var(--cv-hairline);
-  border-radius: 10px;
-  padding: 0 12px;
-  background: var(--cv-bg);
-  color: var(--cv-fg);
-  font: inherit;
-}
-.cv-auth-label span { color: var(--cv-muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
 .cv-auth-error { color: var(--cv-danger); font-size: 13px; line-height: 1.45; }
 .cv-auth-foot { margin: 16px 0 0; font-size: 12px; }
 .cv-auth-card .cv-btn:disabled { opacity: .65; cursor: wait; }
