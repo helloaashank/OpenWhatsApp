@@ -29,13 +29,16 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Keep media local to the browser cache; never upload chat media to a ChatVault service.
 
 ## Responsive chat list, search and honest filters — Implemented
-- Provide a responsive, WhatsApp-inspired chat list with original ChatVault branding, avatars, message previews and dates/times, plus mobile navigation tabs and a desktop list/thread layout.
+- Bring the interface much closer to WhatsApp Web’s layout and visual language (the user described a “pixel-to-picel perfect exact replica”) while preserving ChatVault’s identity and its read-only archive behavior. Provide a responsive chat list with original ChatVault branding, avatars, message previews and dates/times, plus mobile navigation tabs and a desktop list/thread layout.
 - Support searching chat titles and message contents; expose All, Unread and Groups filters.
 - Show an honest empty unread state because exports do not provide unread status; do not fabricate unread badges, presence, online/typing/last-seen states or read receipts.
 - Keep non-messaging call, attach, emoji, camera and similar controls clearly unavailable or inert; this is an archive reader, not a messaging app.
 
+## Development-only sample UI preview — Implemented
+- Use `?ui-preview=1` only in development, with optional `&theme=dark` and `&thread=1` parameters to review the sample interface. Keep Drive sync disabled for the preview and leave production Google-only sign-in unchanged.
+
 ## Conversation thread and exported notices — Implemented
-- Display incoming/outgoing message bubbles, sender/date separators, exported system notices, and media timestamps in a responsive thread view.
+- Display incoming/outgoing message bubbles, sender/date separators, exported system notices, and media timestamps in a responsive thread view. Open the thread at the latest message and follow media layout changes only while the reader remains at the bottom.
 - Use only messages and metadata present in the export; do not invent participants, presence or message state.
 - Preserve the original ChatVault identity and WhatsApp-inspired layout without WhatsApp/Meta trademarks, logos or marks.
 

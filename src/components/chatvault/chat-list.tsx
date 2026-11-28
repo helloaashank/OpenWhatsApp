@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Camera, CheckCheck, MessageSquarePlus, MoreVertical, Search, X } from "lucide-react";
-import { Avatar } from "@/components/chatvault/bits";
+import { Avatar, Mark } from "@/components/chatvault/bits";
 import { formatListTime, snippet } from "@/lib/chatvault/format";
 import { useVault } from "@/lib/chatvault/store";
 import { DrivePicker } from "@/components/chatvault/drive-picker";
@@ -37,8 +37,11 @@ export function ChatList() {
   return (
     <>
       <header className="cv-header cv-list-header">
-        <h1 className="cv-brand-title">ChatVault</h1>
-        <button type="button" className="cv-icon-btn" aria-label="Camera, unavailable" onClick={() => {}}>
+        <div className="cv-list-brand">
+          <Mark size={30} />
+          <h1 className="cv-brand-title">Chats</h1>
+        </div>
+        <button type="button" className="cv-icon-btn" aria-label="Camera, unavailable in archive reader" title="Unavailable in archive reader" disabled>
           <Camera size={22} />
         </button>
         <button type="button" className="cv-icon-btn" aria-label="Search" onClick={() => searchRef.current?.focus()}>
@@ -58,8 +61,8 @@ export function ChatList() {
             onKeyDown={(event) => {
               if (event.key === "Enter") event.preventDefault();
             }}
-            placeholder="Search or start a new chat"
-            aria-label="Search or start a new chat"
+            placeholder="Search chats or messages"
+            aria-label="Search chats or messages"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -194,13 +197,13 @@ export function ChatList() {
             >
               Settings
             </button>
-            <button type="button" className="cv-sheet-item" onClick={() => {}}>
+            <button type="button" className="cv-sheet-item" aria-label="New group unavailable in archive reader" title="Unavailable in archive reader" disabled>
               New group
             </button>
-            <button type="button" className="cv-sheet-item" onClick={() => {}}>
+            <button type="button" className="cv-sheet-item" aria-label="New broadcast unavailable in archive reader" title="Unavailable in archive reader" disabled>
               New broadcast
             </button>
-            <button type="button" className="cv-sheet-item" onClick={() => {}}>
+            <button type="button" className="cv-sheet-item" aria-label="Starred messages unavailable in archive reader" title="Unavailable in archive reader" disabled>
               Starred messages
             </button>
           </div>

@@ -50,9 +50,11 @@ export function useMediaUrl(id: string | null): MediaState {
 export function BubbleMedia({
   message,
   onOpen,
+  onLayout,
 }: {
   message: Message;
   onOpen: (url: string, mime: string) => void;
+  onLayout: () => void;
 }) {
   const media = useMediaUrl(message.mediaId);
   if (!message.mediaId) return null;
@@ -62,12 +64,20 @@ export function BubbleMedia({
     return <VoiceNote url={media.url} name={media.name} showName={message.mediaRole === "audio"} />;
   }
   if (message.mediaRole === "sticker") {
-    return <img src={media.url} alt={media.name || "Sticker"} />;
+    return <img src={media.url} alt={media.name || "Sticker"} onLoad={onLayout} onError={onLayout} />;
   }
   if (message.mediaRole === "video") {
     return (
       <div className="cv-media">
-        <video src={media.url} controls playsInline preload="metadata" />
+        <video
+          src={media.url}
+          controls
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={onLayout}
+          onLoadedData={onLayout}
+          onError={onLayout}
+        />
       </div>
     );
   }
@@ -85,7 +95,7 @@ export function BubbleMedia({
   const time = formatBubbleTime(message.ts);
   return (
     <button type="button" className="cv-media" onClick={() => media.url && onOpen(media.url, media.mime)} aria-label="View photo">
-      <img src={media.url} alt={message.text || media.name || "Photo"} />
+      <img src={media.url} alt={message.text || media.name || "Photo"} onLoad={onLayout} onError={onLayout} />
       {!message.text && (
         <span className="cv-media-time">
           {time}

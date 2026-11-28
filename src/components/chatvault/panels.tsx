@@ -15,7 +15,7 @@ export function Updates() {
         <h1 className="cv-header-title">Updates</h1>
       </header>
       <div className="cv-scroll">
-        <button type="button" className="cv-row" onClick={() => {}}>
+        <button type="button" className="cv-row" aria-label="My status unavailable in archive reader" title="Unavailable in archive reader" disabled>
           <Avatar name={owner} colorIndex={color} />
           <span className="cv-row-text">
             <span className="cv-row-title">My status</span>
@@ -42,7 +42,7 @@ export function Communities() {
         <Users size={56} />
         <h2>No communities</h2>
         <p>Community structure isn’t in a chat export.</p>
-        <button type="button" className="cv-btn primary" onClick={() => {}}>
+        <button type="button" className="cv-btn primary" title="Community creation is unavailable in archive reader" disabled>
           Start a community
         </button>
       </div>
@@ -90,7 +90,7 @@ export function Calls() {
                 </span>
               </button>
               <span className="cv-row-time">{formatListTime(message.ts)}</span>
-              <button type="button" className="cv-icon-btn" aria-label="Call" onClick={() => {}}>
+              <button type="button" className="cv-icon-btn" aria-label="Calling unavailable in archive reader" title="Calling is unavailable in archive reader" disabled>
                 {video ? <Video size={20} /> : <Phone size={20} />}
               </button>
             </div>
@@ -157,7 +157,7 @@ export function InfoPanel() {
         <div className="cv-section-label">Starred messages</div>
         <p className="cv-muted cv-pad">No starred messages. Stars aren’t marked in a chat export.</p>
         {["Mute", "Disappearing messages", "Encryption", "Block"].map((label) => (
-          <button key={label} type="button" className="cv-dead-row" onClick={() => {}}>
+          <button key={label} type="button" className="cv-dead-row" aria-label={`${label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>
             <span className="cv-dead-label">{label}</span>
           </button>
         ))}

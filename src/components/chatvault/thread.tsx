@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CheckCheck, Forward, Mic, MoreVertical, Paperclip, Smile } from "lucide-react";
-import { Avatar } from "@/components/chatvault/bits";
+import { ArrowLeft, CheckCheck, Forward, LockKeyhole, Mic, MoreVertical, Paperclip, Smile } from "lucide-react";
+import { Avatar, Mark } from "@/components/chatvault/bits";
 import { BubbleMedia } from "@/components/chatvault/media";
 import { cx, formatBubbleTime, nameColor, renderItems } from "@/lib/chatvault/format";
 import { useVault } from "@/lib/chatvault/store";
@@ -8,10 +8,14 @@ import type { Message } from "@/lib/chatvault/types";
 
 export function EmptyThread() {
   return (
-    <div className="cv-empty">
-      <h2>Select a chat</h2>
-      <p>Choose a thread to read it here. Nothing is sent, and nothing leaves this device.</p>
-    </div>
+    <section className="cv-thread cv-empty-thread" aria-label="No chat selected">
+      <div className="cv-empty-center">
+        <Mark size={72} />
+        <h2>Welcome to ChatVault</h2>
+        <p>Select a chat from the list to read its export.</p>
+        <span className="cv-empty-privacy"><LockKeyhole size={15} /> Private, read-only archive</span>
+      </div>
+    </section>
   );
 }
 
@@ -31,23 +35,90 @@ export function Thread() {
   const setMenu = useVault((s) => s.setMenu);
   const clearHighlight = useVault((s) => s.clearHighlight);
   const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true);
+  const touchY = useRef<number | null>(null);
+  const userScrollIntent = useRef(false);
+  const scrollIntentTimer = useRef<number | null>(null);
+  const previousThreadId = useRef<string | null>(null);
+  const previousMessageCount = useRef(0);
+  const previousHighlightId = useRef<string | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; mime: string } | null>(null);
 
   useLayoutEffect(() => {
     const el = scroller.current;
+    const threadChanged = previousThreadId.current !== threadId;
+    const messageCountChanged = previousMessageCount.current !== messages.length;
+    const highlightCleared = !!previousHighlightId.current && !highlightId;
+    previousThreadId.current = threadId;
+    previousMessageCount.current = messages.length;
+    previousHighlightId.current = highlightId;
+    if (threadChanged) {
+      userScrollIntent.current = false;
+      if (scrollIntentTimer.current !== null) window.clearTimeout(scrollIntentTimer.current);
+      scrollIntentTimer.current = null;
+    }
     if (!el) return;
     if (highlightId) {
+      stickToBottom.current = false;
       el.querySelector(`[data-mid="${CSS.escape(highlightId)}"]`)?.scrollIntoView({ block: "center" });
-    } else {
-      el.scrollTop = el.scrollHeight;
+      return;
     }
+    if (highlightCleared && !threadChanged && !messageCountChanged) return;
+    if (!threadChanged && (!messageCountChanged || !stickToBottom.current)) return;
+    stickToBottom.current = true;
+    el.scrollTop = el.scrollHeight;
+    const frame = requestAnimationFrame(() => {
+      if (stickToBottom.current && scroller.current === el) el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [threadId, messages.length, highlightId]);
+
+  useEffect(() => {
+    const el = scroller.current;
+    const inner = content.current;
+    if (!el || !inner || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (stickToBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [threadId]);
+
+  useEffect(() => () => {
+    if (scrollIntentTimer.current !== null) window.clearTimeout(scrollIntentTimer.current);
+  }, []);
 
   useEffect(() => {
     if (!highlightId) return;
     const timer = window.setTimeout(clearHighlight, 2200);
     return () => window.clearTimeout(timer);
   }, [highlightId, clearHighlight]);
+
+  const handleMediaLayout = () => {
+    const el = scroller.current;
+    if (!el || !stickToBottom.current) return;
+    requestAnimationFrame(() => {
+      if (stickToBottom.current && scroller.current === el) el.scrollTop = el.scrollHeight;
+    });
+  };
+
+  const updateFollowFromGesture = (delta: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+    const nextScroll = Math.max(0, Math.min(maxScroll, el.scrollTop + delta));
+    stickToBottom.current = maxScroll - nextScroll < 80;
+  };
+
+  const markUserScrollIntent = () => {
+    userScrollIntent.current = true;
+    if (scrollIntentTimer.current !== null) window.clearTimeout(scrollIntentTimer.current);
+    scrollIntentTimer.current = window.setTimeout(() => {
+      userScrollIntent.current = false;
+      scrollIntentTimer.current = null;
+    }, 700);
+  };
 
   if (!thread) return <EmptyThread />;
   const items = renderItems(messages, thread.isGroup);
@@ -72,55 +143,91 @@ export function Thread() {
           <MoreVertical size={22} />
         </button>
       </header>
-      <div className="cv-msgs" ref={scroller}>
-        {thread.skippedCount > 0 && (
-          <details className="cv-skipped">
-            <summary>
-              Skipped {thread.skippedCount} line{thread.skippedCount === 1 ? "" : "s"} with an unrecognized date
-            </summary>
-            <ul>
-              {thread.skipped.map((line, index) => (
-                <li key={index}>{line}</li>
-              ))}
-            </ul>
-          </details>
-        )}
-        {messages.length === 0 && (
-          <div className="cv-empty">
-            <h2>No messages</h2>
-            <p>This file didn’t contain any lines this viewer could read.</p>
-          </div>
-        )}
-        {items.map((item) =>
-          item.type === "chip" ? (
-            <div key={item.id} className="cv-day">
-              {item.label}
+      <div
+        className="cv-msgs"
+        ref={scroller}
+        tabIndex={0}
+        aria-label="Conversation messages"
+        onPointerDown={markUserScrollIntent}
+        onScroll={() => {
+          const el = scroller.current;
+          if (userScrollIntent.current && el) {
+            stickToBottom.current = el.scrollHeight - el.clientHeight - el.scrollTop < 80;
+          }
+        }}
+        onWheel={(event) => {
+          markUserScrollIntent();
+          const el = scroller.current;
+          const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el?.clientHeight || 1 : 1;
+          updateFollowFromGesture(event.deltaY * scale);
+        }}
+        onKeyDown={(event) => {
+          if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
+            markUserScrollIntent();
+          }
+        }}
+        onTouchStart={(event) => { touchY.current = event.touches[0]?.clientY ?? null; }}
+        onTouchMove={(event) => {
+          const y = event.touches[0]?.clientY;
+          if (y === undefined) return;
+          markUserScrollIntent();
+          if (touchY.current !== null) updateFollowFromGesture(touchY.current - y);
+          touchY.current = y;
+        }}
+        onTouchEnd={() => { touchY.current = null; }}
+        onTouchCancel={() => { touchY.current = null; }}
+      >
+        <div className="cv-msg-content" ref={content}>
+          {thread.skippedCount > 0 && (
+            <details className="cv-skipped">
+              <summary>
+                Skipped {thread.skippedCount} line{thread.skippedCount === 1 ? "" : "s"} with an unrecognized date
+              </summary>
+              <ul>
+                {thread.skipped.map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {messages.length === 0 && (
+            <div className="cv-empty">
+              <h2>No messages</h2>
+              <p>This file didn’t contain any lines this viewer could read.</p>
             </div>
-          ) : (
-            <MessageView
-              key={item.message.id}
-              message={item.message}
-              tight={item.tight}
-              tail={item.tail}
-              showName={item.showName}
-              hit={highlightId === item.message.id}
-              onOpen={(url, mime) => setLightbox({ url, mime })}
-            />
-          ),
-        )}
+          )}
+          {items.map((item) =>
+            item.type === "chip" ? (
+              <div key={item.id} className="cv-day">
+                {item.label}
+              </div>
+            ) : (
+              <MessageView
+                key={item.message.id}
+                message={item.message}
+                tight={item.tight}
+                tail={item.tail}
+                showName={item.showName}
+                hit={highlightId === item.message.id}
+                onOpen={(url, mime) => setLightbox({ url, mime })}
+                onMediaLayout={handleMediaLayout}
+              />
+            ),
+          )}
+        </div>
       </div>
       <form
         className="cv-composer"
         onSubmit={(event) => event.preventDefault()}
       >
-        <button type="button" className="cv-icon-btn" aria-label="Emoji, unavailable" onClick={() => {}}>
+        <button type="button" className="cv-icon-btn" aria-label="Emoji unavailable in archive reader" disabled>
           <Smile size={22} />
         </button>
-        <button type="button" className="cv-icon-btn" aria-label="Attach, unavailable" onClick={() => {}}>
+        <button type="button" className="cv-icon-btn" aria-label="Attachments unavailable in archive reader" disabled>
           <Paperclip size={22} />
         </button>
-        <input className="cv-composer-input" readOnly tabIndex={-1} placeholder="Message" aria-label="Message, unavailable" />
-        <button type="button" className="cv-icon-btn" aria-label="Voice message, unavailable" onClick={() => {}}>
+        <input className="cv-composer-input" readOnly tabIndex={-1} placeholder="Read-only archive" aria-label="Read-only archive" />
+        <button type="button" className="cv-icon-btn" aria-label="Voice messages unavailable in archive reader" disabled>
           <Mic size={22} />
         </button>
       </form>
@@ -129,7 +236,7 @@ export function Thread() {
           <div className="cv-sheet" role="dialog" aria-label="Chat menu" onClick={(event) => event.stopPropagation()}>
             {["View contact", "Media, links, and docs", "Search", "Mute notifications", "Disappearing messages", "Wallpaper", "More"].map(
               (label) => (
-                <button key={label} type="button" className="cv-sheet-item" onClick={() => {}}>
+                <button key={label} type="button" className="cv-sheet-item" aria-label={`${label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>
                   {label}
                 </button>
               ),
@@ -162,6 +269,7 @@ function MessageView({
   showName,
   hit,
   onOpen,
+  onMediaLayout,
 }: {
   message: Message;
   tight: boolean;
@@ -169,6 +277,7 @@ function MessageView({
   showName: boolean;
   hit: boolean;
   onOpen: (url: string, mime: string) => void;
+  onMediaLayout: () => void;
 }) {
   if (message.system) {
     const missed = message.callKind === "missed-voice" || message.callKind === "missed-video";
@@ -201,7 +310,7 @@ function MessageView({
           </div>
         )}
         {message.reply && <div className="cv-quote">{message.reply}</div>}
-        <BubbleMedia message={message} onOpen={onOpen} />
+        <BubbleMedia message={message} onOpen={onOpen} onLayout={onMediaLayout} />
         {text && <span className="cv-text">{text}</span>}
         {!mediaTimeOnImage && (
           <span className="cv-meta">

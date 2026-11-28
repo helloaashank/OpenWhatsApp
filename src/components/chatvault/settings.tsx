@@ -132,7 +132,7 @@ export function Settings() {
               <div className="cv-profile-name">{session?.name || owner}</div>
               <div className="cv-profile-sub">{session?.email || "Google account"}</div>
             </div>
-            <button type="button" className="cv-icon-btn" aria-label="Edit profile" onClick={() => {}}>
+            <button type="button" className="cv-icon-btn" aria-label="Edit profile unavailable in archive reader" title="Unavailable in archive reader" disabled>
               <Pencil size={18} />
             </button>
           </div>
@@ -194,7 +194,7 @@ function SectionBody({ section }: { section: Section }) {
         )}
         {section.kind === "help" && <p className="cv-muted cv-pad">These pages don’t open a network connection.</p>}
         {section.rows?.map((row) => (
-          <button key={row.label} type="button" className="cv-dead-row" onClick={() => {}}>
+          <button key={row.label} type="button" className="cv-dead-row" aria-label={`${row.label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>
             <span>
               <span className={row.danger ? "cv-dead-label cv-danger-text" : "cv-dead-label"}>{row.label}</span>
               {row.sub && <span className="cv-dead-sub">{row.sub}</span>}
@@ -205,7 +205,7 @@ function SectionBody({ section }: { section: Section }) {
         {section.kind === "storage" && (
           <>
             {["Manage storage", "Network usage", "Media auto-download", "Proxy"].map((label) => (
-              <button key={label} type="button" className="cv-dead-row" onClick={() => {}}>
+              <button key={label} type="button" className="cv-dead-row" aria-label={`${label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>
                 <span className="cv-dead-label">{label}</span>
                 <ChevronRight size={18} />
               </button>
@@ -269,7 +269,7 @@ function ChatsBody() {
         ))}
       </div>
       {["Wallpaper", "Chat backup", "Transfer chats", "Chat history"].map((label) => (
-        <button key={label} type="button" className="cv-dead-row" onClick={() => {}}>
+        <button key={label} type="button" className="cv-dead-row" aria-label={`${label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>
           <span className="cv-dead-label">{label}</span>
           <ChevronRight size={18} />
         </button>

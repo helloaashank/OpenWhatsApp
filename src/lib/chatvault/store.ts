@@ -55,7 +55,7 @@ type Vault = {
   importing: string | null;
   report: ImportReport | null;
   confirmClear: boolean;
-  hydrate: () => Promise<void>;
+  hydrate: (options?: { syncDrive?: boolean }) => Promise<void>;
   syncDrive: () => Promise<void>;
   publishFiles: (files: File[]) => Promise<void>;
   importFiles: (files: File[], opts?: { nested?: boolean }) => Promise<void>;
@@ -172,7 +172,7 @@ export const useVault = create<Vault>((set, get) => {
     report: null,
     confirmClear: false,
 
-    hydrate: () => {
+    hydrate: (options) => {
       if (hydrating) return hydrating;
       if (get().ready && !get().bootError) return Promise.resolve();
       hydrating = (async () => {
@@ -180,7 +180,7 @@ export const useVault = create<Vault>((set, get) => {
           const data = await loadAll();
           const threads = sortThreads(data.threads);
           set({ ready: true, bootError: null, threads, messages: sortMessages(data.messages), meta: data.meta, ownerName: profileName(threads, data.meta?.ownerName || "You") });
-          if (currentSession()) await get().syncDrive();
+          if (options?.syncDrive !== false && currentSession()) await get().syncDrive();
         } catch (error) {
           set({ ready: true, bootError: errorText(error) });
         } finally {
