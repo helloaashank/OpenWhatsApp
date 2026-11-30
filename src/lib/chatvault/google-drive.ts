@@ -160,9 +160,9 @@ function loadGis(): Promise<void> {
 
 export async function connectGoogle(): Promise<void> {
   const clientId = readClientId();
-  if (!clientId) throw new Error("Google sign-in isn’t configured. The ChatVault owner must set VITE_GOOGLE_CLIENT_ID.");
   emit({ busy: true, error: null, clientId });
   try {
+    if (!clientId) throw new Error("Google sign-in is temporarily unavailable. Please try again later.");
     await loadGis();
     const oauth = window.google?.accounts?.oauth2;
     if (!oauth) throw new Error("Google sign-in didn’t load.");

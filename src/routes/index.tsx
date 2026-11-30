@@ -23,7 +23,7 @@ export default function Home() {
 }
 
 function GoogleGate() {
-  const { clientId, error, busy } = useGoogle();
+  const { error, busy } = useGoogle();
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -86,18 +86,12 @@ function GoogleGate() {
             <div><ShieldCheck size={18} /><span>Your Drive is the source of truth</span></div>
             <div><LockKeyhole size={18} /><span>Parsed chat data stays in this browser</span></div>
           </div>
-          {clientId ? (
-            <form onSubmit={(event) => void submit(event)}>
-              {error && <p className="cv-auth-error" role="alert">{error}</p>}
-              <button className="cv-btn primary wide" type="submit" disabled={busy}>
-                {busy ? "Connecting to Google…" : "Continue with Google"}
-              </button>
-            </form>
-          ) : (
-            <div className="cv-auth-notice" role="status">
-              Google sign-in hasn’t been configured by the ChatVault owner yet. No ID is needed from you.
-            </div>
-          )}
+          <form onSubmit={(event) => void submit(event)}>
+            {error && <p className="cv-auth-error" role="alert">{error}</p>}
+            <button className="cv-btn primary wide" type="submit" disabled={busy}>
+              {busy ? "Connecting to Google…" : "Sign in or sign up with Google"}
+            </button>
+          </form>
           <p className="cv-auth-foot">No password or other sign-in provider. Revoke Google access or clear this browser’s archive at any time.</p>
         </div>
       </section>

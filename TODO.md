@@ -1,10 +1,10 @@
 # ChatVault — project status
 
-The repaired ChatVault implementation is now part of the native Manus project. The feature code below is in place; live Google authorization still requires the project owner’s Google OAuth client ID and authorized web origin.
+The repaired ChatVault implementation is now part of the native Manus project. The feature code below is in place; the owner-configured Google OAuth client ID is present, and its authorized web origin still needs verification.
 
-## Google-only sign-in and account identity — Implemented; live OAuth setup pending
+## Google-only sign-in and account identity — Implemented; authorized origin verification pending
 - Gate the entire app behind Google sign-in using Google Identity Services; do not show chat data before a valid Google session with Drive access exists.
-- Read only the owner-configured public `VITE_GOOGLE_CLIENT_ID`; never ask users to enter an OAuth client ID. Document that Google Drive API must be enabled and the app origin authorized.
+- Read only the owner-configured public `VITE_GOOGLE_CLIENT_ID`; never ask users to enter an OAuth client ID. Ensure Google Drive API is enabled and the app origin authorized.
 - Show the signed-in Google account name and email; keep the access token in session storage and revoke it on sign-out.
 
 ## Google Drive library and source-of-truth manifest — Implemented; real-account exercise pending
@@ -53,4 +53,4 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Support mobile-to-desktop responsive layouts and respect reduced-motion preferences where animation is used.
 
 ## Next owner action
-- Configure the public `VITE_GOOGLE_CLIENT_ID` once for the Manus project and add the Manus Preview origin to that OAuth client's authorized JavaScript origins before testing live Google consent and Drive access. Visitors do not enter or configure the ID.
+- Add the Manus Preview origin to the OAuth client's authorized JavaScript origins, then verify Google consent and Drive access.
