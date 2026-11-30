@@ -1,6 +1,12 @@
 # ChatVault — project status
 
-The repaired ChatVault implementation is now part of the native Manus project. The feature code below is in place; the owner-configured Google OAuth client ID is present, and its authorized web origin still needs verification.
+The repaired ChatVault implementation is now part of the native Manus project. The owner-configured Google OAuth client ID is present in Manus; Cloudflare's build variable and authorized web origins still need to be configured.
+
+## Cloudflare Workers static deployment — Configuration prepared; deployment and OAuth verification pending
+- Build the Vite app with `pnpm run build` and serve the `dist/` output as static Cloudflare Worker assets.
+- Use the `openwhatsapp` Worker name and SPA fallback in committed `wrangler.jsonc` so deep-link navigation serves `index.html` without Wrangler's automatic setup flow.
+- Pin Wrangler in `package.json` and explicitly allow only the locked `workerd` install script in the pnpm 11 `allowBuilds` policy.
+- Set `VITE_GOOGLE_CLIENT_ID` as a Cloudflare Workers build variable to the Google OAuth Client ID; configure the deployed `workers.dev` or custom hostname as an authorized JavaScript origin. No Cloudflare deployment is part of this configuration change.
 
 ## Google-only sign-in and account identity — Implemented; authorized origin verification pending
 - Gate the entire app behind Google sign-in using Google Identity Services; do not show chat data before a valid Google session with Drive access exists.
@@ -53,4 +59,4 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Support mobile-to-desktop responsive layouts and respect reduced-motion preferences where animation is used.
 
 ## Next owner action
-- Add the Manus Preview origin to the OAuth client's authorized JavaScript origins, then verify Google consent and Drive access.
+- Add the Manus Preview origin and the deployed Cloudflare `workers.dev` or custom hostname to the OAuth client's authorized JavaScript origins. Set the Cloudflare Workers Build variable `VITE_GOOGLE_CLIENT_ID` to the Google OAuth Client ID, then verify Google consent and Drive access.
