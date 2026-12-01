@@ -95,7 +95,7 @@ function GoogleGate() {
           <p className="cv-auth-foot">No password or other sign-in provider. Revoke Google access or clear this browser’s archive at any time.</p>
         </div>
       </section>
-      <footer className="cv-auth-footer">CHATVAULT · PRIVATE ARCHIVE READER</footer>
+      <footer className="cv-auth-footer"><span>ChatVault · Private archive reader</span><nav aria-label="Site information"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/note">A note from the developer</a></nav></footer>
     </main>
   );
 }

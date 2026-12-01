@@ -1,5 +1,8 @@
 {
   "routes": [
-    { "path": "/", "title": "ChatVault" }
+    { "path": "/", "title": "ChatVault" },
+    { "path": "/privacy", "title": "Privacy Policy · ChatVault" },
+    { "path": "/terms", "title": "Terms and Conditions · ChatVault" },
+    { "path": "/note", "title": "A Note from the Developer · ChatVault" }
   ]
 }
