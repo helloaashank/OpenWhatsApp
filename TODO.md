@@ -89,8 +89,9 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Offer optional redaction of participant names and detected email/phone contact details before generating either format.
 - Generate and download/print the export in the browser only; do not upload messages, media, or rendered exports to ChatVault or Google Drive.
 
-## On-device yearly archive recaps — Implemented
-- Allow the user to select a year represented in locally cached exports and show message totals by month, incoming/outgoing totals, active days, busiest days and conversations, and attachment totals by detected type.
+## On-device day, week, month, and year archive recaps — Implemented
+- Allow the user to select a year represented in locally cached exports, a calendar month, a day, or a week containing a chosen date; weeks run Monday through Sunday in the user's local calendar.
+- Show message totals and incoming/outgoing totals, active days, busiest days and conversations, and attachment totals by detected type for the selected period; chart monthly counts by month, monthly recaps by day, weekly recaps by weekday, and daily recaps by hour.
 - Derive every recap value in the browser only from messages present in local archive exports; do not send content or statistics to a server.
 - Clearly explain that missing chats, deleted messages and omitted attachments can change the counts; do not infer relationship quality or missing activity.
 

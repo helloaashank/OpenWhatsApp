@@ -3405,3 +3405,30 @@ body:has(.cv-login-page) {
 @media(max-width:760px) { .cv-insights-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cv-insights-columns { grid-template-columns: 1fr; gap: 12px; } .cv-month-chart { height: 165px; gap: 3px; } .cv-media-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media(max-width:380px) { .cv-bottom-btn { font-size: 10px; } .cv-month-label { font-size: 9px; } .cv-month-count { font-size: 8px; } .cv-insights-content { gap: 12px; padding-top: 16px; } .cv-insights-card { padding: 13px; } }
 @media(prefers-reduced-motion: reduce) { .cv-month-bar { transition: none; } }
+
+/* Selectable local archive recap periods */
+.cv-insights-content-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.cv-insights-intro { flex: 1 1 360px; min-width: 0; }
+.cv-recap-controls { display: flex; flex: none; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.cv-recap-period { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--cv-hairline); border-radius: 11px; background: var(--cv-panel); }
+.cv-recap-period button { min-height: 34px; padding: 0 11px; border-radius: 8px; color: var(--cv-muted); font-size: 13px; font-weight: 600; transition: color 140ms ease, background-color 140ms ease; }
+.cv-recap-period button:hover { color: var(--cv-fg); background: var(--cv-hover); }
+.cv-recap-period button.active { color: #fff; background: var(--cv-green); }
+.cv-recap-date-control { display: grid; gap: 4px; color: var(--cv-muted); font-size: 11px; font-weight: 600; }
+.cv-recap-date-control select,.cv-recap-date-control input { min-width: 136px; min-height: 38px; border: 1px solid var(--cv-hairline); border-radius: 9px; padding: 0 10px; color: var(--cv-fg); background: var(--cv-panel); font-size: 13px; font-weight: 600; }
+.cv-month-chart-wrap { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.cv-month-chart-wrap .cv-month-chart { min-height: 150px; }
+.cv-month-chart-wrap.hourly .cv-month-column { min-width: 22px; }
+@media(max-width:760px) {
+  .cv-insights-content-heading { display: grid; gap: 12px; }
+  .cv-recap-controls { justify-content: space-between; }
+  .cv-recap-date-control { flex: 1; min-width: 125px; }
+  .cv-recap-date-control select,.cv-recap-date-control input { width: 100%; min-width: 0; }
+}
+@media(max-width:420px) {
+  .cv-recap-controls { align-items: stretch; }
+  .cv-recap-period { flex: 1 1 100%; justify-content: space-between; }
+  .cv-recap-period button { flex: 1; padding: 0 7px; font-size: 12px; }
+  .cv-recap-date-control { flex: 1 1 100%; }
+}
+@media(prefers-reduced-motion: reduce) { .cv-recap-period button { transition: none; } }
