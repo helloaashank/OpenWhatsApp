@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useVault } from "@/lib/chatvault/store";
 import { Mark } from "@/components/chatvault/bits";
-import { ReportCard, StatusCard } from "@/components/chatvault/overlays";
+import { ImportPreviewCard, ReportCard, StatusCard } from "@/components/chatvault/overlays";
 import { DrivePicker } from "@/components/chatvault/drive-picker";
 import { useGoogle } from "@/lib/chatvault/google-drive";
 
@@ -51,11 +51,11 @@ export function ImportScreen() {
       <h1>ChatVault</h1>
       <p>Read an exported WhatsApp chat on this device. Your original export stays in your Google Drive; messages are never uploaded to ChatVault.</p>
       <div className={over ? "cv-drop over" : "cv-drop"}>
-        <strong>Add an export from Drive or this device</strong>
-        <span className="cv-muted">Upload a .zip or .txt into your ChatVault Drive folder, or open an existing file. Drive keeps the original export.</span>
+        <strong>Preview an export before adding it</strong>
+        <span className="cv-muted">Choose a .zip or .txt export from this device, or preview an existing Drive file. Confirm before it is added to your library.</span>
         <div className="cv-actions">
           <button type="button" className="cv-btn primary" onClick={() => fileRef.current?.click()}>
-            Upload export
+            Choose export
           </button>
           <button type="button" className="cv-btn" onClick={() => setDriveOpen(true)}>
             Choose from Drive
@@ -69,6 +69,7 @@ export function ImportScreen() {
         </button>
       )}
       {report && <ReportCard />}
+      <ImportPreviewCard />
       {importing && <StatusCard label={importing} />}
       <input
         ref={fileRef}

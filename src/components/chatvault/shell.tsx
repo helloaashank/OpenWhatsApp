@@ -4,8 +4,8 @@ import { ChatList } from "@/components/chatvault/chat-list";
 import { Mark } from "@/components/chatvault/bits";
 import { ImportScreen } from "@/components/chatvault/import-screen";
 import { Onboarding } from "@/components/chatvault/onboarding";
-import { ConfirmClear, ReportCard, StatusCard } from "@/components/chatvault/overlays";
-import { Calls, Communities, InfoPanel, Updates } from "@/components/chatvault/panels";
+import { ConfirmClear, ImportPreviewCard, ReportCard, StatusCard } from "@/components/chatvault/overlays";
+import { Calls, Communities, InfoPanel, TimelinePanel, Updates } from "@/components/chatvault/panels";
 import { Settings } from "@/components/chatvault/settings";
 import { EmptyThread, Thread } from "@/components/chatvault/thread";
 import { filesFromTransfer } from "@/lib/chatvault/ingest";
@@ -105,9 +105,11 @@ export function App({
       if (event.key !== "Escape") return;
       const state = useVault.getState();
       if (state.confirmClear) state.setConfirm(false);
+      else if (state.importPreview) state.cancelImportPreview();
       else if (state.report) state.setReport(null);
       else if (state.menu) state.setMenu(false);
       else if (state.listMenu) state.setListMenu(false);
+      else if (state.timeline) state.setTimeline(false);
       else if (state.info) state.setInfo(false);
     };
     window.addEventListener("keydown", onKey);
@@ -195,6 +197,7 @@ export function App({
           <div className="cv-main">
             {openThreadId ? <Thread /> : <EmptyThread />}
             <InfoPanel />
+            <TimelinePanel />
           </div>
         </>
       )}
@@ -219,6 +222,7 @@ export function App({
       {drag && <div className="cv-drop-hint">Drop the export to add it</div>}
       {importing && <StatusCard label={importing} />}
       <ReportCard />
+      <ImportPreviewCard />
       <ConfirmClear />
     </div>
   );

@@ -63,5 +63,31 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Let visitors play, pause, replay, and switch between Memory, Search, and Private motion scenes; mark the sample archive/conversation clearly as illustrative.
 - Remove the review-only route and ensure the real `/` homepage uses the approved design while retaining its existing explainer, privacy, Withinsta, and footer sections.
 
+## Archive search filters, match highlighting, navigation, and shortcuts — Implemented
+- Search chat titles, sender names, message text, and attachment names; filter results by person, inclusive start/end date, and attachment category without discarding the current query.
+- Highlight query matches in search-result previews and the opened message; show the result count and allow previous/next result navigation that opens the matching conversation and message.
+- Support `/` or Ctrl/Cmd+F to focus archive search, Enter/Shift+Enter to move through results, and Escape to clear/exit search without hijacking typing in other controls.
+- Keep all search/index work in the current browser; do not send archive content to a server.
+
+## Conversation timeline and local “on this day” memories — Implemented
+- Provide a per-conversation timeline organized by year and month, with date jumps that open the nearest message for the selected local calendar date.
+- Show “On this day” memories from earlier years in the selected conversation, and jump from each memory to its original message.
+- Derive timeline and memory entries only from locally cached exported messages; do not infer missing dates or contact activity.
+
+## Per-chat media gallery with message links — Implemented
+- Provide a gallery for each conversation that includes available photos, videos, GIFs, stickers, voice notes, audio, and documents, while identifying when an attachment is missing from the source export.
+- Selecting a gallery item opens the corresponding message in that conversation; preserve local media loading/playback and do not copy media to a ChatVault server.
+
+## Import preview, progress/errors, duplicate detection, and cross-browser restore — Implemented; validation passed
+- Before adding a local export or selecting a Drive export into the library, show a local preview with the detected conversation title, message/date coverage, and attachment counts; let the user confirm or cancel.
+- Detect exact duplicate exports and avoid storing a second copy; identify same-conversation updated exports as replacements rather than silently creating another chat.
+- Show progress while each selected file is validated, uploaded to Drive when applicable, downloaded, parsed, and cached; report each file’s validation or restore error with an actionable message and leave successfully processed files available.
+- Make restore work in another browser by signing into the same Google account and reopening manifest-listed Drive source exports; message content/media remain parsed and cached on that device only.
+
+## Private on-device conversation exports — Implemented
+- Let the user export one conversation, optionally limited by inclusive date range, as downloadable HTML or a print-ready PDF workflow.
+- Offer optional redaction of participant names and detected email/phone contact details before generating either format.
+- Generate and download/print the export in the browser only; do not upload messages, media, or rendered exports to ChatVault or Google Drive.
+
 ## Next owner action
 - Add the Manus Preview origin and the deployed Cloudflare `workers.dev` or custom hostname to the OAuth client's authorized JavaScript origins. Set the Cloudflare Workers Build variable `VITE_GOOGLE_CLIENT_ID` to the Google OAuth Client ID, then verify Google consent and Drive access.

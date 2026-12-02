@@ -3,6 +3,12 @@ export type Tab = "chats" | "updates" | "communities" | "calls" | "settings";
 export type MediaRole = "photo" | "video" | "audio" | "voice" | "sticker" | "gif" | "document";
 export type CallKind = "voice" | "video" | "missed-voice" | "missed-video";
 export type SystemKind = "plain" | "deleted" | "call" | "encrypted";
+export type SearchFilters = {
+  person: string;
+  from: string;
+  to: string;
+  attachment: "all" | MediaRole | "links";
+};
 
 export type Message = {
   id: string;
@@ -74,6 +80,7 @@ export type ImportOk = {
   messages: number;
   skipped: number;
   replaced: boolean;
+  duplicate?: boolean;
 };
 
 export type ImportIssue = {
@@ -85,4 +92,19 @@ export type ImportIssue = {
 export type ImportReport = {
   ok: ImportOk[];
   issues: ImportIssue[];
+};
+
+export type ImportPreviewItem = {
+  file: File;
+  driveFile: { id: string; name: string; modifiedTime: string; size: number; mimeType?: string } | null;
+  archive: BuiltArchive | null;
+  error: string | null;
+  duplicate: boolean;
+  replacing: boolean;
+};
+
+export type ImportProgress = {
+  current: number;
+  total: number;
+  label: string;
 };

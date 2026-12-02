@@ -248,6 +248,11 @@ export function buildArchive(loaded: LoadedExport, isSample: boolean): BuiltArch
         role = rec.role;
         mediaBytes = rec.bytes;
         text = captionFrom(draft.text, rec.name);
+      } else if (cited.length) {
+        // Keep the source reference even when the export omitted the binary file.
+        mediaName = cited[0].split(/[/\\]/).pop() || cited[0];
+        role = mediaRole(mediaName);
+        text = captionFrom(draft.text, mediaName);
       } else if (/<media omitted>/i.test(text) && !text.replace(/<media omitted>/gi, "").trim()) {
         text = "Media omitted";
       }

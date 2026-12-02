@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { FileArchive, FileText, LoaderCircle, X } from "lucide-react";
 import { formatBytes } from "@/lib/chatvault/format";
-import { rememberDriveFile, searchDriveExports, useGoogle, type DriveFile } from "@/lib/chatvault/google-drive";
+import { searchDriveExports, useGoogle, type DriveFile } from "@/lib/chatvault/google-drive";
 import { useVault } from "@/lib/chatvault/store";
 
 export function DrivePicker({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { session } = useGoogle();
-  const syncDrive = useVault((state) => state.syncDrive);
+  const prepareDriveImport = useVault((state) => state.prepareDriveImport);
   const [files, setFiles] = useState<DriveFile[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -31,8 +31,7 @@ export function DrivePicker({ open, onClose }: { open: boolean; onClose: () => v
     setBusyId(file.id);
     setError("");
     try {
-      await rememberDriveFile(session.accessToken, file);
-      await syncDrive();
+      await prepareDriveImport(file);
       onClose();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Couldn’t open that Drive export.");

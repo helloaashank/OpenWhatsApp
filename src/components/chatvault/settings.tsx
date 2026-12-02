@@ -118,6 +118,8 @@ export function Settings() {
   const owner = useVault((s) => s.ownerName);
   const color = useVault((s) => s.threads[0]?.colorIndex ?? 0);
   const clearLocalArchive = useVault((s) => s.clearLocalArchive);
+  const syncDrive = useVault((s) => s.syncDrive);
+  const importing = useVault((s) => s.importing);
   const session = useGoogle().session;
   const section = SECTIONS.find((item) => item.id === sectionId) || null;
 
@@ -140,6 +142,9 @@ export function Settings() {
           </div>
           <div className="cv-account-controls">
             <p>Chat content stays in this browser. Your original exports remain in your Google Drive.</p>
+            <button type="button" className="cv-btn" disabled={!!importing} onClick={() => void syncDrive()}>
+              {importing ? "Restoring archive…" : "Restore from Google Drive"}
+            </button>
             <button
               type="button"
               className="cv-btn"

@@ -22,7 +22,7 @@ export type DriveFile = {
   mimeType?: string;
 };
 
-export type DriveStamp = { threadId: string; modifiedTime: string; name: string };
+export type DriveStamp = { threadId: string; modifiedTime: string; name: string; fingerprint?: string };
 
 type Snapshot = {
   ready: boolean;

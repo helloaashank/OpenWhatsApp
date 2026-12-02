@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { ArrowLeft, Phone, PhoneMissed, Users, Video } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, CalendarDays, Phone, PhoneMissed, Users, Video } from "lucide-react";
 import { Avatar } from "@/components/chatvault/bits";
 import { useMediaUrl } from "@/components/chatvault/media";
 import { callLabel, formatListTime } from "@/lib/chatvault/format";
@@ -101,12 +101,58 @@ export function Calls() {
   );
 }
 
+export function TimelinePanel() {
+  const open = useVault((s) => s.timeline);
+  const threadId = useVault((s) => s.openThreadId);
+  const threads = useVault((s) => s.threads);
+  const allMessages = useVault((s) => s.messages);
+  const close = useVault((s) => s.setTimeline);
+  const openThread = useVault((s) => s.openThread);
+  const [date, setDate] = useState("");
+  const thread = threads.find((item) => item.id === threadId);
+  const messages = useMemo(() => allMessages.filter((item) => item.threadId === threadId), [allMessages, threadId]);
+  const months = useMemo(() => {
+    const grouped = new Map<string, Message[]>();
+    for (const message of messages) {
+      const d = new Date(message.ts);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      grouped.set(key, [...(grouped.get(key) || []), message]);
+    }
+    return [...grouped.entries()].sort(([a], [b]) => b.localeCompare(a));
+  }, [messages]);
+  const memories = useMemo(() => {
+    const now = new Date();
+    return messages.filter((message) => {
+      const d = new Date(message.ts);
+      return d.getFullYear() < now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    }).sort((a, b) => b.ts - a.ts);
+  }, [messages]);
+  if (!open || !thread) return null;
+  const jumpToDate = () => {
+    if (!date || !messages.length) return;
+    const target = new Date(`${date}T12:00:00`).getTime();
+    const nearest = messages.reduce((best, message) => Math.abs(message.ts - target) < Math.abs(best.ts - target) ? message : best);
+    openThread(thread.id, nearest.id);
+  };
+  return <aside className="cv-info cv-timeline" aria-label="Conversation timeline">
+    <header className="cv-header"><button type="button" className="cv-icon-btn" aria-label="Close timeline" onClick={() => close(false)}><ArrowLeft size={22} /></button><h1 className="cv-header-title">Timeline</h1></header>
+    <div className="cv-scroll">
+      <div className="cv-section-label">Jump to a date</div>
+      <div className="cv-timeline-date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Choose a date" /><button type="button" className="cv-btn primary" disabled={!date || !messages.length} onClick={jumpToDate}>Go</button></div>
+      {memories.length > 0 && <><div className="cv-section-label">On this day</div>{memories.map((m) => <button type="button" key={m.id} className="cv-memory" onClick={() => openThread(thread.id, m.id)}><CalendarDays size={17} /><span><b>{new Date(m.ts).getFullYear()}</b><small>{m.sender ? `${m.sender}: ` : ""}{m.text || m.mediaName || "Attachment"}</small></span></button>)}</>}
+      <div className="cv-section-label">Browse by month</div>
+      {months.map(([key, rows]) => { const [year, month] = key.split("-").map(Number); const first = rows[0]; return <button type="button" key={key} className="cv-timeline-month" onClick={() => openThread(thread.id, first.id)}><span>{new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span><small>{rows.length.toLocaleString()} messages</small></button>; })}
+    </div>
+  </aside>;
+}
+
 export function InfoPanel() {
   const open = useVault((s) => s.info);
   const openThreadId = useVault((s) => s.openThreadId);
   const threads = useVault((s) => s.threads);
   const allMessages = useVault((s) => s.messages);
   const setInfo = useVault((s) => s.setInfo);
+  const openThread = useVault((s) => s.openThread);
   const thread = useMemo(
     () => threads.find((item) => item.id === openThreadId) || null,
     [threads, openThreadId],
@@ -116,7 +162,7 @@ export function InfoPanel() {
     [allMessages, openThreadId],
   );
   if (!open || !thread) return null;
-  const media = messages.filter((message) => message.mediaId && (message.mediaRole === "photo" || message.mediaRole === "video" || message.mediaRole === "gif"));
+  const media = messages.filter((message) => message.mediaRole || message.mediaName || /<media omitted>/i.test(message.raw));
   return (
     <aside className="cv-info" aria-label="Contact info">
       <header className="cv-header">
@@ -144,13 +190,13 @@ export function InfoPanel() {
             ))}
           </>
         )}
-        <div className="cv-section-label">Media</div>
+        <div className="cv-section-label">Media, links, and files <span>{media.length}</span></div>
         {media.length === 0 ? (
-          <p className="cv-muted cv-pad">No photos or videos in this chat.</p>
+          <p className="cv-muted cv-pad">No attachments in this chat.</p>
         ) : (
           <div className="cv-grid">
             {media.map((message) => (
-              <MediaTile key={message.id} id={message.mediaId!} />
+              <MediaTile key={message.id} message={message} onClick={() => openThread(thread.id, message.id)} />
             ))}
           </div>
         )}
@@ -166,19 +212,14 @@ export function InfoPanel() {
   );
 }
 
-function MediaTile({ id }: { id: string }) {
-  const media = useMediaUrl(id);
+function MediaTile({ message, onClick }: { message: Message; onClick: () => void }) {
+  const media = useMediaUrl(message.mediaId);
   return (
-    <div>
-      {media.url ? (
-        media.mime.startsWith("video/") ? (
-          <video src={media.url} muted playsInline />
-        ) : (
-          <img src={media.url} alt="" />
-        )
-      ) : (
-        <span />
-      )}
-    </div>
+    <button type="button" className="cv-gallery-item" onClick={onClick} title={`Open message · ${message.mediaName || message.mediaRole || "attachment"}`}>
+      {media.url && (message.mediaRole === "photo" || message.mediaRole === "gif" || message.mediaRole === "sticker") ? <img src={media.url} alt={message.mediaName || message.mediaRole || "Chat attachment"} loading="lazy" /> :
+        media.url && message.mediaRole === "video" ? <video src={media.url} muted playsInline preload="metadata" /> :
+        <span className="cv-gallery-label">{media.missing || (message.mediaId && !media.url) || /<media omitted>/i.test(message.raw) ? "Missing from export" : (message.mediaName || message.mediaRole || "Attachment")}</span>}
+      <small>{message.mediaRole || "file"}</small>
+    </button>
   );
 }

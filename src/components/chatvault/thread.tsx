@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CheckCheck, Forward, LockKeyhole, Mic, MoreVertical, Paperclip, Smile } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCheck, Forward, LockKeyhole, Mic, MoreVertical, Paperclip, Smile } from "lucide-react";
 import { Avatar, Mark } from "@/components/chatvault/bits";
+import { ExportDialog } from "@/components/chatvault/export-dialog";
+import { HighlightText } from "@/components/chatvault/highlight";
 import { BubbleMedia } from "@/components/chatvault/media";
 import { cx, formatBubbleTime, nameColor, renderItems } from "@/lib/chatvault/format";
 import { useVault } from "@/lib/chatvault/store";
@@ -32,8 +34,10 @@ export function Thread() {
     [allMessages, threadId],
   );
   const highlightId = useVault((s) => s.highlightId);
+  const search = useVault((s) => s.search.trim());
   const closeThread = useVault((s) => s.closeThread);
   const setInfo = useVault((s) => s.setInfo);
+  const setTimeline = useVault((s) => s.setTimeline);
   const menu = useVault((s) => s.menu);
   const setMenu = useVault((s) => s.setMenu);
   const clearHighlight = useVault((s) => s.clearHighlight);
@@ -47,6 +51,7 @@ export function Thread() {
   const previousMessageCount = useRef(0);
   const previousHighlightId = useRef<string | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; mime: string } | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [messageWindow, setMessageWindow] = useState({ threadId: null as string | null, start: 0, end: 0 });
   const highlightIndex = useMemo(
     () => highlightId ? messages.findIndex((message) => message.id === highlightId) : -1,
@@ -189,6 +194,7 @@ export function Thread() {
         <button type="button" className="cv-icon-btn" aria-label="Menu" onClick={() => setMenu(true)}>
           <MoreVertical size={22} />
         </button>
+        <button type="button" className="cv-icon-btn" aria-label="Conversation timeline" title="Timeline and memories" onClick={() => setTimeline(true)}><CalendarDays size={20} /></button>
       </header>
       <div
         className="cv-msgs"
@@ -262,6 +268,7 @@ export function Thread() {
                 tight={item.tight}
                 tail={item.tail}
                 showName={item.showName}
+                query={search}
                 hit={highlightId === item.message.id}
                 onOpen={(url, mime) => setLightbox({ url, mime })}
                 onMediaLayout={handleMediaLayout}
@@ -293,13 +300,11 @@ export function Thread() {
       {menu && (
         <div className="cv-backdrop" onClick={() => setMenu(false)}>
           <div className="cv-sheet" role="dialog" aria-label="Chat menu" onClick={(event) => event.stopPropagation()}>
-            {["View contact", "Media, links, and docs", "Search", "Mute notifications", "Disappearing messages", "Wallpaper", "More"].map(
-              (label) => (
-                <button key={label} type="button" className="cv-sheet-item" aria-label={`${label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>
-                  {label}
-                </button>
-              ),
-            )}
+            <button type="button" className="cv-sheet-item" onClick={() => setInfo(true)}>View contact and media</button>
+            <button type="button" className="cv-sheet-item" onClick={() => { setMenu(false); setTimeline(true); }}>Conversation timeline</button>
+            <button type="button" className="cv-sheet-item" onClick={() => { setMenu(false); document.querySelector<HTMLInputElement>(".cv-search input")?.focus(); }}>Search conversation</button>
+            <button type="button" className="cv-sheet-item" onClick={() => { setMenu(false); setExportOpen(true); }}>Export conversation</button>
+            {["Mute notifications", "Disappearing messages", "Wallpaper", "More"].map((label) => <button key={label} type="button" className="cv-sheet-item" aria-label={`${label} unavailable in archive reader`} title="Unavailable in archive reader" disabled>{label}</button>)}
           </div>
         </div>
       )}
@@ -317,6 +322,7 @@ export function Thread() {
           )}
         </div>
       )}
+      {exportOpen && <ExportDialog thread={thread} messages={messages} onClose={() => setExportOpen(false)} />}
     </section>
   );
 }
@@ -326,6 +332,7 @@ function MessageView({
   tight,
   tail,
   showName,
+  query,
   hit,
   onOpen,
   onMediaLayout,
@@ -334,6 +341,7 @@ function MessageView({
   tight: boolean;
   tail: boolean;
   showName: boolean;
+  query: string;
   hit: boolean;
   onOpen: (url: string, mime: string) => void;
   onMediaLayout: () => void;
@@ -370,7 +378,7 @@ function MessageView({
         )}
         {message.reply && <div className="cv-quote">{message.reply}</div>}
         <BubbleMedia message={message} onOpen={onOpen} onLayout={onMediaLayout} />
-        {text && <span className="cv-text">{text}</span>}
+        {text && <span className="cv-text"><HighlightText text={text} query={query} /></span>}
         {!mediaTimeOnImage && (
           <span className="cv-meta">
             {edited && <span className="cv-edited">Edited</span>}
