@@ -1,5 +1,5 @@
 export type ThemeMode = "dark" | "light" | "system";
-export type Tab = "chats" | "updates" | "communities" | "calls" | "settings";
+export type Tab = "chats" | "updates" | "communities" | "calls" | "insights" | "settings";
 export type MediaRole = "photo" | "video" | "audio" | "voice" | "sticker" | "gif" | "document";
 export type CallKind = "voice" | "video" | "missed-voice" | "missed-video";
 export type SystemKind = "plain" | "deleted" | "call" | "encrypted";

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { CircleDashed, MessageSquare, Phone, Settings as SettingsIcon, Users } from "lucide-react";
+import { BarChart3, CircleDashed, MessageSquare, Phone, Settings as SettingsIcon, Users } from "lucide-react";
 import { ChatList } from "@/components/chatvault/chat-list";
 import { Mark } from "@/components/chatvault/bits";
 import { ImportScreen } from "@/components/chatvault/import-screen";
 import { Onboarding } from "@/components/chatvault/onboarding";
 import { ConfirmClear, ImportPreviewCard, ReportCard, StatusCard } from "@/components/chatvault/overlays";
 import { Calls, Communities, InfoPanel, TimelinePanel, Updates } from "@/components/chatvault/panels";
+import { Insights } from "@/components/chatvault/insights";
 import { Settings } from "@/components/chatvault/settings";
 import { EmptyThread, Thread } from "@/components/chatvault/thread";
 import { filesFromTransfer } from "@/lib/chatvault/ingest";
@@ -27,6 +28,7 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof MessageSquare }> = [
   { id: "updates", label: "Updates", icon: CircleDashed },
   { id: "communities", label: "Communities", icon: Users },
   { id: "calls", label: "Calls", icon: Phone },
+  { id: "insights", label: "Insights", icon: BarChart3 },
 ];
 
 const INTRO_KEY = "chatvault-intro";
@@ -204,6 +206,7 @@ export function App({
       {tab === "updates" && <Updates />}
       {tab === "communities" && <Communities />}
       {tab === "calls" && <Calls />}
+      {tab === "insights" && <Insights />}
       {tab === "settings" && <Settings />}
       <nav className="cv-bottom-nav" aria-label="Primary">
         {TABS.map((item) => (

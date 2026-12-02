@@ -89,5 +89,10 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Offer optional redaction of participant names and detected email/phone contact details before generating either format.
 - Generate and download/print the export in the browser only; do not upload messages, media, or rendered exports to ChatVault or Google Drive.
 
+## On-device yearly archive recaps — Implemented
+- Allow the user to select a year represented in locally cached exports and show message totals by month, incoming/outgoing totals, active days, busiest days and conversations, and attachment totals by detected type.
+- Derive every recap value in the browser only from messages present in local archive exports; do not send content or statistics to a server.
+- Clearly explain that missing chats, deleted messages and omitted attachments can change the counts; do not infer relationship quality or missing activity.
+
 ## Next owner action
 - Add the Manus Preview origin and the deployed Cloudflare `workers.dev` or custom hostname to the OAuth client's authorized JavaScript origins. Set the Cloudflare Workers Build variable `VITE_GOOGLE_CLIENT_ID` to the Google OAuth Client ID, then verify Google consent and Drive access.
