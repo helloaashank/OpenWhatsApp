@@ -58,5 +58,10 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Provide branded loading, import-progress, error and empty-library states with direct actions to upload an export or choose one from Drive.
 - Support mobile-to-desktop responsive layouts and respect reduced-motion preferences where animation is used.
 
+## Responsive interactive landing hero — integrated after owner approval
+- Replace the existing first screen with the owner-approved concept, keep the WhatsApp-inspired ChatVault palette, and support laptop and mobile layouts.
+- Let visitors play, pause, replay, and switch between Memory, Search, and Private motion scenes; mark the sample archive/conversation clearly as illustrative.
+- Remove the review-only route and ensure the real `/` homepage uses the approved design while retaining its existing explainer, privacy, Withinsta, and footer sections.
+
 ## Next owner action
 - Add the Manus Preview origin and the deployed Cloudflare `workers.dev` or custom hostname to the OAuth client's authorized JavaScript origins. Set the Cloudflare Workers Build variable `VITE_GOOGLE_CLIENT_ID` to the Google OAuth Client ID, then verify Google consent and Drive access.

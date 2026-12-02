@@ -1,47 +1,12 @@
-import { ArrowDown, ArrowRight, Archive, Cloud, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
-import { Mark } from "@/components/chatvault/bits";
+import { ArrowRight, Archive, Cloud, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/chatvault/site";
+import HomeHero from "@/components/chatvault/home-hero";
 
 export default function LandingPage() {
   return (
-    <main className="cv-site-page">
+    <main className="cv-site-page cv-home-page">
       <SiteHeader active="home" />
-      <section className="cv-site-hero" aria-labelledby="cv-home-title">
-        <div className="cv-site-hero-copy">
-          <p className="cv-site-kicker"><MessageCircle size={15} /> A quiet place for old conversations</p>
-          <h1 id="cv-home-title">Your conversations, just as you remember them.</h1>
-          <p className="cv-site-lede">ChatVault opens WhatsApp chat exports in a familiar, read-only view—so the moments inside them are easier to find again.</p>
-          <div className="cv-site-actions">
-            <a className="cv-site-button primary" href="/login">Open your archive <ArrowRight size={17} /></a>
-            <a className="cv-site-text-link" href="#how-it-works">See how it works <ArrowDown size={15} /></a>
-          </div>
-          <div className="cv-site-assurance"><ShieldCheck size={17} /><span>Parsed messages stay in this browser, not on a ChatVault server.</span></div>
-        </div>
-        <div className="cv-demo-stage" role="img" aria-label="A three-dimensional preview of ChatVault showing a private archived conversation">
-          <div className="cv-demo-halo" aria-hidden="true" />
-          <div className="cv-demo-orbit cv-demo-orbit-one" aria-hidden="true" />
-          <div className="cv-demo-orbit cv-demo-orbit-two" aria-hidden="true" />
-          <div className="cv-demo-depth" aria-hidden="true"><span /><span /></div>
-          <div className="cv-demo-lift">
-          <div className="cv-site-demo">
-            <div className="cv-site-demo-rail"><Mark size={29} /><span className="active"><MessageCircle size={18} /></span><span><Archive size={18} /></span><span className="cv-site-rail-spacer" /><LockKeyhole size={17} /></div>
-            <div className="cv-site-demo-list">
-              <div className="cv-site-demo-title"><b>Chats</b><span>Archived</span></div>
-            <div className="cv-site-demo-search">Search archived chats</div>
-            <div className="cv-site-demo-contact selected"><i className="cv-site-avatar">S</i><span><b>Sam</b><small>That was a good day.</small></span><time>Yesterday</time></div>
-            <div className="cv-site-demo-contact"><i className="cv-site-avatar alt">F</i><span><b>Family group</b><small>Photo</small></span><time>Mon</time></div>
-          </div>
-          <div className="cv-site-demo-thread">
-            <div className="cv-site-demo-thread-head"><i className="cv-site-avatar">S</i><span><b>Sam</b><small>Chat export</small></span></div>
-            <div className="cv-site-demo-messages"><span className="cv-site-bubble in">Found that old photo from the trip.</span><span className="cv-site-bubble out">I remember this day.</span><span className="cv-site-bubble in">That was a good day. <small>9:42 PM</small></span></div>
-            <div className="cv-site-demo-readonly"><LockKeyhole size={13} /> Read-only archive</div>
-          </div>
-          </div>
-          </div>
-          <div className="cv-demo-badge cv-demo-badge-private"><ShieldCheck size={15} /><span>Private on this device</span></div>
-          <div className="cv-demo-badge cv-demo-badge-archive"><Archive size={15} /><span>Archive, found</span></div>
-        </div>
-      </section>
+      <HomeHero />
 
       <section className="cv-site-section cv-site-explainer" id="how-it-works">
         <div className="cv-site-section-heading"><p className="cv-site-kicker">From export to memory</p><h2>A familiar way back in.</h2><p>Bring an export you already have. ChatVault makes it readable without turning it into another messaging app.</p></div>
