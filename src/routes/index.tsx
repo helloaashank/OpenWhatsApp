@@ -17,10 +17,16 @@ export default function LandingPage() {
           </div>
           <div className="cv-site-assurance"><ShieldCheck size={17} /><span>Parsed messages stay in this browser, not on a ChatVault server.</span></div>
         </div>
-        <div className="cv-site-demo" aria-label="Illustration of an archived chat in ChatVault">
-          <div className="cv-site-demo-rail"><Mark size={29} /><span className="active"><MessageCircle size={18} /></span><span><Archive size={18} /></span><span className="cv-site-rail-spacer" /><LockKeyhole size={17} /></div>
-          <div className="cv-site-demo-list">
-            <div className="cv-site-demo-title"><b>Chats</b><span>Archived</span></div>
+        <div className="cv-demo-stage" role="img" aria-label="A three-dimensional preview of ChatVault showing a private archived conversation">
+          <div className="cv-demo-halo" aria-hidden="true" />
+          <div className="cv-demo-orbit cv-demo-orbit-one" aria-hidden="true" />
+          <div className="cv-demo-orbit cv-demo-orbit-two" aria-hidden="true" />
+          <div className="cv-demo-depth" aria-hidden="true"><span /><span /></div>
+          <div className="cv-demo-lift">
+          <div className="cv-site-demo">
+            <div className="cv-site-demo-rail"><Mark size={29} /><span className="active"><MessageCircle size={18} /></span><span><Archive size={18} /></span><span className="cv-site-rail-spacer" /><LockKeyhole size={17} /></div>
+            <div className="cv-site-demo-list">
+              <div className="cv-site-demo-title"><b>Chats</b><span>Archived</span></div>
             <div className="cv-site-demo-search">Search archived chats</div>
             <div className="cv-site-demo-contact selected"><i className="cv-site-avatar">S</i><span><b>Sam</b><small>That was a good day.</small></span><time>Yesterday</time></div>
             <div className="cv-site-demo-contact"><i className="cv-site-avatar alt">F</i><span><b>Family group</b><small>Photo</small></span><time>Mon</time></div>
@@ -30,6 +36,10 @@ export default function LandingPage() {
             <div className="cv-site-demo-messages"><span className="cv-site-bubble in">Found that old photo from the trip.</span><span className="cv-site-bubble out">I remember this day.</span><span className="cv-site-bubble in">That was a good day. <small>9:42 PM</small></span></div>
             <div className="cv-site-demo-readonly"><LockKeyhole size={13} /> Read-only archive</div>
           </div>
+          </div>
+          </div>
+          <div className="cv-demo-badge cv-demo-badge-private"><ShieldCheck size={15} /><span>Private on this device</span></div>
+          <div className="cv-demo-badge cv-demo-badge-archive"><Archive size={15} /><span>Archive, found</span></div>
         </div>
       </section>
 
