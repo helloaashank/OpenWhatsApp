@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Pencil } from "lucide-react";
 import { Avatar } from "@/components/chatvault/bits";
 import { formatBytes } from "@/lib/chatvault/format";
@@ -111,6 +112,7 @@ function tally(messages: Message[]) {
 }
 
 export function Settings() {
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const sectionId = useVault((s) => s.settingsSection);
   const setSection = useVault((s) => s.setSettingsSection);
   const owner = useVault((s) => s.ownerName);
@@ -141,12 +143,19 @@ export function Settings() {
             <button
               type="button"
               className="cv-btn"
-              onClick={() => {
-                void clearLocalArchive().then(() => disconnectGoogle());
-              }}
+              onClick={() => void (async () => {
+                setSignOutError(null);
+                try {
+                  await clearLocalArchive();
+                  disconnectGoogle();
+                } catch {
+                  setSignOutError("The local archive could not be cleared, so you are still signed in. Please try again or clear this site’s storage in your browser settings.");
+                }
+              })()}
             >
               Sign out of Google
             </button>
+            {signOutError && <p className="cv-auth-error" role="alert">{signOutError}</p>}
           </div>
           {SECTIONS.map((item) => (
             <button

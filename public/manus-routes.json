@@ -1,6 +1,9 @@
 {
   "routes": [
-    { "path": "/", "title": "ChatVault" },
+    { "path": "/", "title": "ChatVault · A familiar home for your conversations" },
+    { "path": "/login", "title": "Sign in · ChatVault" },
+    { "path": "/app", "title": "Your archive · ChatVault" },
+    { "path": "/withinsta", "title": "Withinsta · Coming soon" },
     { "path": "/privacy", "title": "Privacy Policy · ChatVault" },
     { "path": "/terms", "title": "Terms and Conditions · ChatVault" },
     { "path": "/note", "title": "A Note from the Developer · ChatVault" }
