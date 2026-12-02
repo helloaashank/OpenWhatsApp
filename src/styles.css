@@ -472,6 +472,39 @@ body {
   display: flow-root;
 }
 
+.cv-history-more {
+  display: block;
+  min-height: 38px;
+  margin: 8px auto 16px;
+  padding: 7px 14px;
+  border: 1px solid var(--cv-hairline);
+  border-radius: 999px;
+  background: var(--cv-chip);
+  color: var(--cv-muted);
+  font-size: 13px;
+}
+.cv-history-more:hover { color: var(--cv-fg); background: var(--cv-hover); }
+.cv-history-more:focus-visible { outline: 2px solid var(--cv-green); outline-offset: 3px; }
+
+.cv-media-deferred {
+  display: block;
+  min-width: min(180px, 60vw);
+  min-height: 48px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cv-panel) 70%, transparent);
+}
+.cv-media-deferred.photo,
+.cv-media-deferred.gif,
+.cv-media-deferred.video {
+  width: min(280px, 67vw);
+  min-height: 150px;
+  background: var(--cv-panel);
+}
+.cv-media-deferred.sticker { width: 160px; min-height: 100px; background: transparent; }
+.cv-media-deferred.voice,
+.cv-media-deferred.audio,
+.cv-media-deferred.document { width: min(240px, 68vw); min-height: 54px; }
+
 .cv-day,
 .cv-sys {
   width: fit-content;

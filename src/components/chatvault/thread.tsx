@@ -6,6 +6,9 @@ import { cx, formatBubbleTime, nameColor, renderItems } from "@/lib/chatvault/fo
 import { useVault } from "@/lib/chatvault/store";
 import type { Message } from "@/lib/chatvault/types";
 
+const INITIAL_MESSAGE_WINDOW = 80;
+const MESSAGE_WINDOW_STEP = 80;
+
 export function EmptyThread() {
   return (
     <section className="cv-thread cv-empty-thread" aria-label="No chat selected">
@@ -44,6 +47,44 @@ export function Thread() {
   const previousMessageCount = useRef(0);
   const previousHighlightId = useRef<string | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; mime: string } | null>(null);
+  const [messageWindow, setMessageWindow] = useState({ threadId: null as string | null, start: 0, end: 0 });
+  const highlightIndex = useMemo(
+    () => highlightId ? messages.findIndex((message) => message.id === highlightId) : -1,
+    [messages, highlightId],
+  );
+  const initialStart = highlightIndex >= 0
+    ? Math.max(0, Math.min(highlightIndex - Math.floor(INITIAL_MESSAGE_WINDOW / 2), messages.length - INITIAL_MESSAGE_WINDOW))
+    : Math.max(0, messages.length - INITIAL_MESSAGE_WINDOW);
+  const initialRange = {
+    threadId,
+    start: initialStart,
+    end: Math.min(messages.length, initialStart + INITIAL_MESSAGE_WINDOW),
+  };
+  const savedRange = messageWindow.threadId === threadId ? messageWindow : initialRange;
+  const highlightNeedsAnotherRange = highlightIndex >= 0 &&
+    (savedRange.start > highlightIndex || savedRange.end <= highlightIndex);
+  const activeRange = highlightNeedsAnotherRange ? initialRange : savedRange;
+  const visibleStart = activeRange.start;
+  const visibleEnd = activeRange.end;
+  const visibleMessages = useMemo(() => messages.slice(visibleStart, visibleEnd), [messages, visibleStart, visibleEnd]);
+  const pendingScrollHeight = useRef<number | null>(null);
+  const loadingWindow = useRef(false);
+
+  const loadOlderMessages = () => {
+    const el = scroller.current;
+    if (!threadId || !el || visibleStart === 0 || loadingWindow.current) return;
+    loadingWindow.current = true;
+    pendingScrollHeight.current = el.scrollHeight;
+    setMessageWindow({ threadId, start: Math.max(0, visibleStart - MESSAGE_WINDOW_STEP), end: visibleEnd });
+  };
+
+  const loadNewerMessages = () => {
+    const el = scroller.current;
+    if (!threadId || !el || visibleEnd >= messages.length || loadingWindow.current) return;
+    loadingWindow.current = true;
+    pendingScrollHeight.current = el.scrollHeight;
+    setMessageWindow({ threadId, start: visibleStart, end: Math.min(messages.length, visibleEnd + MESSAGE_WINDOW_STEP) });
+  };
 
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -53,6 +94,12 @@ export function Thread() {
     previousThreadId.current = threadId;
     previousMessageCount.current = messages.length;
     previousHighlightId.current = highlightId;
+    if (el && pendingScrollHeight.current !== null) {
+      el.scrollTop += el.scrollHeight - pendingScrollHeight.current;
+      pendingScrollHeight.current = null;
+      loadingWindow.current = false;
+      return;
+    }
     if (threadChanged) {
       userScrollIntent.current = false;
       if (scrollIntentTimer.current !== null) window.clearTimeout(scrollIntentTimer.current);
@@ -72,7 +119,7 @@ export function Thread() {
       if (stickToBottom.current && scroller.current === el) el.scrollTop = el.scrollHeight;
     });
     return () => cancelAnimationFrame(frame);
-  }, [threadId, messages.length, highlightId]);
+  }, [threadId, messages.length, highlightId, visibleStart, visibleEnd]);
 
   useEffect(() => {
     const el = scroller.current;
@@ -120,8 +167,8 @@ export function Thread() {
     }, 700);
   };
 
+  const items = useMemo(() => renderItems(visibleMessages, thread?.isGroup ?? false), [visibleMessages, thread?.isGroup]);
   if (!thread) return <EmptyThread />;
-  const items = renderItems(messages, thread.isGroup);
   const subtitle = thread.isGroup
     ? `group · ${Math.max(thread.participants.length, 1)} people`
     : "tap for info";
@@ -154,6 +201,8 @@ export function Thread() {
           if (userScrollIntent.current && el) {
             stickToBottom.current = el.scrollHeight - el.clientHeight - el.scrollTop < 80;
           }
+          if (el && el.scrollTop <= 60 && visibleStart > 0) loadOlderMessages();
+          if (el && el.scrollHeight - el.clientHeight - el.scrollTop <= 60 && visibleEnd < messages.length) loadNewerMessages();
         }}
         onWheel={(event) => {
           markUserScrollIntent();
@@ -178,6 +227,11 @@ export function Thread() {
         onTouchCancel={() => { touchY.current = null; }}
       >
         <div className="cv-msg-content" ref={content}>
+          {visibleStart > 0 && (
+            <button type="button" className="cv-history-more" onClick={loadOlderMessages}>
+              Load earlier messages
+            </button>
+          )}
           {thread.skippedCount > 0 && (
             <details className="cv-skipped">
               <summary>
@@ -213,6 +267,11 @@ export function Thread() {
                 onMediaLayout={handleMediaLayout}
               />
             ),
+          )}
+          {visibleEnd < messages.length && (
+            <button type="button" className="cv-history-more" onClick={loadNewerMessages}>
+              Load later messages
+            </button>
           )}
         </div>
       </div>

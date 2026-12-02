@@ -56,15 +56,48 @@ export function BubbleMedia({
   onOpen: (url: string, mime: string) => void;
   onLayout: () => void;
 }) {
-  const media = useMediaUrl(message.mediaId);
   if (!message.mediaId) return null;
+  return <DeferredBubbleMedia message={message} onOpen={onOpen} onLayout={onLayout} />;
+}
+
+function DeferredBubbleMedia({
+  message,
+  onOpen,
+  onLayout,
+}: {
+  message: Message;
+  onOpen: (url: string, mime: string) => void;
+  onLayout: () => void;
+}) {
+  const placeholder = useRef<HTMLDivElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
+  useEffect(() => {
+    const element = placeholder.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setNearViewport(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "300px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const media = useMediaUrl(nearViewport ? message.mediaId : null);
+  if (!nearViewport || (!media.url && !media.missing)) {
+    return <div ref={placeholder} className={`cv-media-deferred ${message.mediaRole || ""}`} aria-hidden="true" />;
+  }
   if (media.missing) return <div className="cv-doc">This file isn’t in the export.</div>;
-  if (!media.url) return <div className="cv-media" aria-hidden />;
+  if (!media.url) return <div className="cv-media-deferred" aria-hidden />;
   if (message.mediaRole === "voice" || message.mediaRole === "audio") {
     return <VoiceNote url={media.url} name={media.name} showName={message.mediaRole === "audio"} />;
   }
   if (message.mediaRole === "sticker") {
-    return <img src={media.url} alt={media.name || "Sticker"} onLoad={onLayout} onError={onLayout} />;
+    return <img src={media.url} alt={media.name || "Sticker"} loading="lazy" onLoad={onLayout} onError={onLayout} />;
   }
   if (message.mediaRole === "video") {
     return (
@@ -95,7 +128,7 @@ export function BubbleMedia({
   const time = formatBubbleTime(message.ts);
   return (
     <button type="button" className="cv-media" onClick={() => media.url && onOpen(media.url, media.mime)} aria-label="View photo">
-      <img src={media.url} alt={message.text || media.name || "Photo"} onLoad={onLayout} onError={onLayout} />
+      <img src={media.url} alt={message.text || media.name || "Photo"} loading="lazy" onLoad={onLayout} onError={onLayout} />
       {!message.text && (
         <span className="cv-media-time">
           {time}

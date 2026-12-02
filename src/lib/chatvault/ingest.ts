@@ -210,6 +210,7 @@ export function buildArchive(loaded: LoadedExport, isSample: boolean): BuiltArch
   const encoder = new TextEncoder();
   const mediaRecs: MediaRec[] = [];
   const mediaIds = new Map<string, string>();
+  const mediaById = new Map<string, MediaRec>();
 
   const messages: Message[] = parsed.messages.map((draft) => {
     let text = draft.text;
@@ -229,7 +230,7 @@ export function buildArchive(loaded: LoadedExport, isSample: boolean): BuiltArch
         if (!existing) {
           existing = `${id}_m_${fnv(key)}`;
           mediaIds.set(key, existing);
-          mediaRecs.push({
+          const record: MediaRec = {
             id: existing,
             threadId: id,
             name: src.name,
@@ -237,9 +238,11 @@ export function buildArchive(loaded: LoadedExport, isSample: boolean): BuiltArch
             mime: src.mime,
             blob: src.blob,
             bytes: src.blob.size,
-          });
+          };
+          mediaRecs.push(record);
+          mediaById.set(existing, record);
         }
-        const rec = mediaRecs.find((item) => item.id === existing)!;
+        const rec = mediaById.get(existing)!;
         mediaId = rec.id;
         mediaName = rec.name;
         role = rec.role;
