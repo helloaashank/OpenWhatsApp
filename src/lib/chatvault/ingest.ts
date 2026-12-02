@@ -1,4 +1,3 @@
-import JSZip from "jszip";
 import { colorIndex, fnv, previewLine, threadIdFor } from "@/lib/chatvault/format";
 import {
   captionFrom,
@@ -76,10 +75,15 @@ function bestTitle(container: string, txtName: string): string {
   return fromTxt || fromZip || "Chat";
 }
 
+async function loadZip(file: File) {
+  const { default: JSZip } = await import("jszip");
+  return JSZip.loadAsync(await file.arrayBuffer());
+}
+
 export async function readZip(file: File): Promise<LoadedExport> {
-  let zip: JSZip;
+  let zip: Awaited<ReturnType<typeof loadZip>>;
   try {
-    zip = await JSZip.loadAsync(await file.arrayBuffer());
+    zip = await loadZip(file);
   } catch {
     throw new Error(`Couldn’t open ${file.name}. It isn’t a valid zip file.`);
   }
