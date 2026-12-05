@@ -1,0 +1,52 @@
+{
+  "packageId": "com.helloaashank.chatvault",
+  "host": "openwhatsapp.v04234493.workers.dev",
+  "name": "ChatVault",
+  "launcherName": "ChatVault",
+  "display": "standalone",
+  "themeColor": "#00A884",
+  "themeColorDark": "#0B141A",
+  "navigationColor": "#0B141A",
+  "navigationColorDark": "#0B141A",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#0B141A",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://openwhatsapp.v04234493.workers.dev/pwa-512.png",
+  "maskableIconUrl": "https://openwhatsapp.v04234493.workers.dev/pwa-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "chatvault-release.keystore",
+    "alias": "chatvault"
+  },
+  "appVersionName": "1",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://openwhatsapp.v04234493.workers.dev/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://openwhatsapp.v04234493.workers.dev/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [
+    {
+      "name": "ChatVault release key",
+      "value": "AD:F4:E8:F9:BD:BD:BB:FD:46:2F:D6:6A:96:A3:9E:5A:87:CD:53:A9:AC:46:5C:C4:6E:B2:F1:A0:09:F6:86:0B"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": ["standalone", "minimal-ui"],
+  "appVersion": "1"
+}

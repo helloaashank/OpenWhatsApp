@@ -1,4 +1,4 @@
-import { ArrowRight, Archive, Cloud, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Archive, Cloud, Download, LockKeyhole, MessageCircle, ShieldCheck, Smartphone } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/chatvault/site";
 import HomeHero from "@/components/chatvault/home-hero";
 
@@ -15,6 +15,19 @@ export default function LandingPage() {
           <article><span className="cv-site-step-icon"><MessageCircle size={20} /></span><p className="cv-site-step-label">02 · Read</p><h3>See it like a chat</h3><p>Messages and supported attachments are arranged in a familiar conversation view. Search helps you find a name or a moment.</p></article>
           <article><span className="cv-site-step-icon"><LockKeyhole size={20} /></span><p className="cv-site-step-label">03 · Keep control</p><h3>Your browser holds the archive</h3><p>ChatVault parses the export on your device and keeps its local archive in this browser. Clear it when you no longer need it.</p></article>
         </div>
+      </section>
+
+      <section className="cv-site-app-banner" aria-labelledby="android-app-title">
+        <div className="cv-site-app-mark"><Smartphone size={27} /></div>
+        <div className="cv-site-app-copy">
+          <p className="cv-site-kicker">ChatVault for Android</p>
+          <h2 id="android-app-title">Your archive, a tap away.</h2>
+          <p>Read and revisit your WhatsApp exports in the familiar ChatVault experience, now on Android.</p>
+        </div>
+        <a className="cv-site-app-download" href="https://github.com/helloaashank/OpenWhatsApp/releases/latest/download/chatvault.apk">
+          <Download size={17} /> Download APK
+        </a>
+        <small className="cv-site-app-note">Android app · Public GitHub Release</small>
       </section>
 
       <section className="cv-site-privacy-band">

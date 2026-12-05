@@ -26,3 +26,15 @@ In Workers Builds, use `pnpm run build` as the build command and `npx wrangler d
 ## Privacy and data controls
 
 Original exports remain in the user's Drive. ChatVault records selected file IDs in the Drive manifest and keeps parsed data in this browser's IndexedDB cache. Selecting an existing export does not move or copy it. Clear-library removes the manifest entries and local cache without trashing Drive originals. Signing out revokes the Google token and clears the local cache. Platform site analytics and the Manus badge are disabled for this project.
+
+## Android app and APK releases
+
+The Android app is a Trusted Web Activity around the same ChatVault website, not a separate WebView implementation. It uses the Android package ID `com.helloaashank.chatvault` and the release signing certificate fingerprint published in `public/.well-known/assetlinks.json`. The site also ships an installable PWA manifest and a service worker that precaches the static application shell only; chat exports and Google/Drive API responses are not cached by Workbox.
+
+GitHub Actions builds a signed APK on pushes to `main` and manual runs, then uploads it as a workflow artifact. Push a version tag such as `v1.0.0` to also publish `chatvault.apk` to a public GitHub Release. The landing-page download button uses the stable URL `https://github.com/helloaashank/OpenWhatsApp/releases/latest/download/chatvault.apk`.
+
+The workflow uses these repository Actions Secrets: `ANDROID_KEYSTORE_BASE64` (base64-encoded persistent release keystore), `ANDROID_KEYSTORE_PASSWORD`, and `ANDROID_KEY_PASSWORD`; the alias is `chatvault`. The keystore and passwords are long-term release credentials: keep a private offline backup and never commit them. Losing the key prevents existing direct-download installs from receiving upgrade-compatible APKs. If the signing key is ever rotated, update both the workflow secrets and the fingerprint in `public/.well-known/assetlinks.json` before releasing.
+
+To add or replace those values, open the repository's **Settings → Secrets and variables → Actions → New repository secret** and create each exact secret name above. Create the single-line keystore value by running `base64 -w 0 chatvault-release.keystore` on Linux/macOS; use the two password values from the private signing-details backup. Once secrets are present, **Actions → Android APK → Run workflow** builds a test artifact; pushing a version tag such as `v1.0.0` also publishes the public Release APK.
+
+The Bubblewrap/Gradle project is in `android/`. After changing the Android wrapper configuration, rebuild with Bubblewrap from that directory. Cloudflare deployment is separate from GitHub Actions: publishing updated PWA files or Digital Asset Links on the live website requires the owner to resume and run the paused Cloudflare production build.

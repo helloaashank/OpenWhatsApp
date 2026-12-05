@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.helloaashank.chatvault",
+      "sha256_cert_fingerprints": [
+        "AD:F4:E8:F9:BD:BD:BB:FD:46:2F:D6:6A:96:A3:9E:5A:87:CD:53:A9:AC:46:5C:C4:6E:B2:F1:A0:09:F6:86:0B"
+      ]
+    }
+  }
+]

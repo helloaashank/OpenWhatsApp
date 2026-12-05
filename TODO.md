@@ -95,5 +95,13 @@ The repaired ChatVault implementation is now part of the native Manus project. T
 - Derive every recap value in the browser only from messages present in local archive exports; do not send content or statistics to a server.
 - Clearly explain that missing chats, deleted messages and omitted attachments can change the counts; do not infer relationship quality or missing activity.
 
+## Android app and APK distribution — In progress
+- Provide an Android app that presents the same ChatVault website experience and preserves its browser-based Google sign-in and Drive library behavior using a verified Trusted Web Activity.
+- List the Android app on the website and offer a direct APK download from the public GitHub Release asset; the release URL is stable across versions.
+- Add a GitHub Actions `.yml` workflow that builds and signs the APK, uploads a per-run artifact for testing, and attaches `chatvault.apk` to version-tag releases.
+- Make the website installable as a PWA with an app manifest and service worker that caches static app resources only; do not cache or upload Google/Drive responses or chat exports.
+- Serve Digital Asset Links for the Android package and release certificate at `/.well-known/assetlinks.json`. Keep the private signing key out of Git and back it up for the owner; put build-time secrets in GitHub Actions Secrets.
+- Do not deploy Cloudflare as part of this work; the production site needs a later owner-approved deployment before its PWA and association file can verify.
+
 ## Next owner action
 - Add the Manus Preview origin and the deployed Cloudflare `workers.dev` or custom hostname to the OAuth client's authorized JavaScript origins. Set the Cloudflare Workers Build variable `VITE_GOOGLE_CLIENT_ID` to the Google OAuth Client ID, then verify Google consent and Drive access.
