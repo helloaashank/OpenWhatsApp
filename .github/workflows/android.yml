@@ -28,7 +28,9 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Install required Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
@@ -45,11 +47,10 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo 'Missing ANDROID_KEYSTORE_BASE64 secret'; exit 1; }
           test -n "$BUBBLEWRAP_KEYSTORE_PASSWORD" || { echo 'Missing ANDROID_KEYSTORE_PASSWORD secret'; exit 1; }
-          test -n "$BUBBLEWRAP_KEY_PASSWORD" || { echo 'Missing ANDROID_KEY_PASSWORD secret'; exit 1; }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/chatvault-release.keystore"
           chmod 600 "$RUNNER_TEMP/chatvault-release.keystore"
 
@@ -57,12 +58,12 @@ jobs:
         working-directory: android
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           bubblewrap build --skipPwaValidation \
             --signingKeyPath "$RUNNER_TEMP/chatvault-release.keystore" \
             --signingKeyAlias chatvault
-          apk_path="$(find . -type f -name '*.apk' ! -path '*/debug/*' ! -path '*/intermediates/*' | sort | head -n 1)"
+          apk_path="$(find . -type f -name '*-signed.apk' ! -name '*unsigned*' ! -path '*/debug/*' ! -path '*/intermediates/*' | sort | head -n 1)"
           test -n "$apk_path" || { echo 'Bubblewrap did not produce an APK'; exit 1; }
           cp "$apk_path" "$GITHUB_WORKSPACE/chatvault.apk"
 
